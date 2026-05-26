@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrumpTweet Live</title>
+    <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Arial:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0c0c0c, #1a1a1a);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        header {
+            background: #c8102e;
+            padding: 20px 0;
+            text-align: center;
+            border-bottom: 4px solid #f5c518;
+            box-shadow: 0 4px 20px rgba(200, 16, 46, 0.6);
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+        
+        .flag {
+            font-size: 2.5rem;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .status {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            color: #4ade80;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .live-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            background: #4ade80;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+        
+        .tweet-box {
+            background: #fff;
+            color: #1a1a1a;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 30px;
+            min-height: 300px;
+        }
+        
+        .last-updated {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #888;
+            margin-top: 20px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .refresh-btn {
+            background: #c8102e;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 20px auto;
+            display: block;
+            transition: all 0.3s;
+        }
+        
+        .refresh-btn:hover {
+            background: #f5c518;
+            color: #000;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <span class="flag">🇺🇸</span>
+            <h1>TRUMP TWEET LIVE</h1>
+            <span class="flag">🇺🇸</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="status">
+            <span class="live-dot"></span>
+            <strong>LIVE • Monitoring @realDonaldTrump</strong>
+        </div>
+
+        <!-- Twitter Timeline Embed -->
+        <div class="tweet-box">
+            <a class="twitter-timeline" 
+               href="https://twitter.com/realDonaldTrump"
+               data-height="600"
+               data-theme="light"
+               data-chrome="noheader nofooter noborders"
+               data-tweet-limit="5">
+               Loading Donald Trump's latest tweets...
+            </a>
+        </div>
+
+        <button class="refresh-btn" onclick="refreshTimeline()">🔄 Refresh Now</button>
+        
+        <div class="last-updated" id="last-updated">
+            Last checked: Just now
+        </div>
+    </div>
+
+    <footer>
+        <p>This website automatically shows Donald Trump's most recent tweets from X.</p>
+        <p>Refresh the page or click the button for instant updates.</p>
+        <p>Made with ❤️ by Grok • Not affiliated with Trump or X</p>
+    </footer>
+
+    <script>
+        let lastUpdateTime = new Date();
+        
+        function updateLastChecked() {
+            const el = document.getElementById('last-updated');
+            const now = new Date();
+            const diff = Math.floor((now - lastUpdateTime) / 1000);
+            
+            if (diff < 60) {
+                el.textContent = `Last checked: ${diff} seconds ago`;
+            } else {
+                el.textContent = `Last checked: ${Math.floor(diff/60)} minutes ago`;
+            }
+        }
+        
+        function refreshTimeline() {
+            lastUpdateTime = new Date();
+            
+            // Reload the Twitter widgets
+            const timeline = document.querySelector('.twitter-timeline');
+            if (timeline) {
+                const parent = timeline.parentElement;
+                const clone = timeline.cloneNode(true);
+                parent.innerHTML = '';
+                parent.appendChild(clone);
+                
+                // Re-initialize Twitter widgets
+                if (window.twttr && window.twttr.widgets) {
+                    window.twttr.widgets.load();
+                }
+            }
+            
+            updateLastChecked();
+        }
+        
+        // Auto-refresh every 45 seconds
+        setInterval(() => {
+            refreshTimeline();
+        }, 45000);
+        
+        // Update timer every 10 seconds
+        setInterval(updateLastChecked, 10000);
+        
+        // Initial load message
+        window.onload = function() {
+            updateLastChecked();
+            
+            // Keyboard shortcut: Press R to refresh
+            document.addEventListener('keydown', function(e) {
+                if (e.key.toLowerCase() === 'r') {
+                    refreshTimeline();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
